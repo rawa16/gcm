@@ -75,6 +75,7 @@ public class AddTourController {
                 try {
                     GcmClient.getInstance().sendRequest(msg);
                     javafx.application.Platform.runLater(() -> lblStatus.setText("Tour Created!"));
+                    GcmClient.getInstance().sendRequest(new Message(MessageType.GET_TOURS_COUNT_PER_CITY, null));
                 } catch (Exception e) {
                     e.printStackTrace();
                 }

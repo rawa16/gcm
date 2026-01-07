@@ -17,6 +17,7 @@ import org.gcm.common.dto.UserDto;
 import org.gcm.common.enums.MessageType;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public class CatalogController {
 
@@ -25,9 +26,14 @@ public class CatalogController {
     @FXML private Label lblRole;
     @FXML private Button btnContentDashboard;
     @FXML private Button btnMessageBox;
+    @FXML private javafx.scene.control.TextField tfSearch;
+    public static CatalogController instance;
 
-    @FXML
+
+    @FXML private java.util.Map<Long, Integer> getToursCountPerCity = new java.util.HashMap<>();
+@FXML
     public void initialize() {
+    instance = this;
         UserDto currentUser = ClientSession.getInstance().getUser();
         if (currentUser != null) {
             lblWelcome.setText(currentUser.getUsername());
@@ -43,11 +49,12 @@ public class CatalogController {
                 btnContentDashboard.setVisible(canManageContent);
                 btnContentDashboard.setManaged(canManageContent);
             }
-            
+
             if (btnMessageBox != null) {
                 btnMessageBox.setVisible(isManager);
                 btnMessageBox.setManaged(isManager);
             }
+            GcmClient.getInstance().sendRequest(new Message(MessageType.GET_TOURS_COUNT_PER_CITY, null));
         }
 
         loadRealCatalogData();
@@ -80,8 +87,10 @@ public class CatalogController {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/gcm/client/CityCard.fxml"));
                 VBox card = loader.load();
+                Map<Long, Integer> counts = GcmClient.getInstance().getToursCountPerCity();
+                int count = (counts == null) ? 0 : counts.getOrDefault(city.getCityId(), 0);
 
-                ((Label) card.lookup("#lblCityName")).setText(city.getCityName());
+                ((Label) card.lookup("#lblCityName")).setText(city.getCityName() + " (" + count + " tours)");
                 ((Label) card.lookup("#lblCityDesc")).setText(city.getDescription());
                 ((Button) card.lookup("#btnViewTours")).setOnAction(e -> handleViewCity(city));
 
@@ -130,4 +139,62 @@ public class CatalogController {
 
         } catch (IOException e) { e.printStackTrace(); }
     }
+    @FXML
+    private void handleRefresh() {
+        new Thread(() -> {
+            try {
+                // 1) Ask server for counts (updates GcmClient map)
+                GcmClient.getInstance().sendRequest(
+                        new Message(MessageType.GET_TOURS_COUNT_PER_CITY, null)
+                );
+                GcmClient.getInstance().waitForResponse(5000);
+
+                // 2) Ask server for catalog cities again (whatever your message type is)
+                GcmClient.getInstance().sendRequest(
+                        new Message(MessageType.GET_CATALOG_REQUEST, null)
+                );
+                Object resp = GcmClient.getInstance().waitForResponse(5000);
+
+                // 3) Cast response to your cities list type
+                @SuppressWarnings("unchecked")
+                List<CityDto> cities = (List<CityDto>) resp;
+
+                // 4) Redraw UI
+                javafx.application.Platform.runLater(() -> displayCities(cities));
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+
+
+
+
+    @FXML
+    private void handleSearch() {
+        String q = (tfSearch == null || tfSearch.getText() == null) ? "" : tfSearch.getText().trim();
+
+        new Thread(() -> {
+            try {
+                if (q.isEmpty()) {
+                    GcmClient.getInstance().sendRequest(new Message(MessageType.GET_CATALOG_REQUEST, null));
+                } else {
+                    GcmClient.getInstance().sendRequest(new Message(MessageType.SEARCH_CATALOG_REQUEST, q));
+                }
+
+                Object resp = GcmClient.getInstance().waitForResponse(5000);
+
+                @SuppressWarnings("unchecked")
+                List<CityDto> cities = (List<CityDto>) resp;
+
+                Platform.runLater(() -> displayCities(cities));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+
 }

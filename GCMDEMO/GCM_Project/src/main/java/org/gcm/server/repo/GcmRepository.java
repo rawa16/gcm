@@ -6,7 +6,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
-
+import java.util.Map;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -143,5 +144,114 @@ public class GcmRepository {
             return new ArrayList<>();
         }
     }
+    public java.util.Map<Long, Integer> getToursCountPerCity() {
+        String hql = "SELECT t.cityId, COUNT(t) FROM Tour t GROUP BY t.cityId";
+
+        try (Session session = openSession()) {
+            List<Object[]> rows = session.createQuery(hql, Object[].class).getResultList();
+
+            java.util.Map<Long, Integer> map = new java.util.HashMap<>();
+            for (Object[] row : rows) {
+                Long cityId = (Long) row[0];
+                Long cnt = (Long) row[1];          // Hibernate returns COUNT as Long
+                map.put(cityId, cnt.intValue());
+            }
+            return map;
+        }
+    }
+
+
+    public List<Long> findCityIdsByCityNameOrDescLike(String patternLower) {
+        String hql = """
+        SELECT c.cityId
+        FROM City c
+        WHERE LOWER(c.cityName) LIKE :p OR LOWER(c.cityDesc) LIKE :p
+    """;
+        try (Session session = openSession()) {
+            return session.createQuery(hql, Long.class)
+                    .setParameter("p", patternLower)
+                    .getResultList();
+        }
+    }
+
+    public List<Long> findCityIdsByPoiNameOrDescLike(String patternLower) {
+        String hql = """
+        SELECT DISTINCT p.cityId
+        FROM Poi p
+        WHERE LOWER(p.poiName) LIKE :p OR LOWER(p.description) LIKE :p
+    """;
+        try (Session session = openSession()) {
+            return session.createQuery(hql, Long.class)
+                    .setParameter("p", patternLower)
+                    .getResultList();
+        }
+    }
+
+    public List<City> findCitiesByIds(List<Long> cityIds) {
+        if (cityIds == null || cityIds.isEmpty()) return new ArrayList<>();
+        String hql = "FROM City c WHERE c.cityId IN (:ids) ORDER BY c.cityName ASC";
+        try (Session session = openSession()) {
+            return session.createQuery(hql, City.class)
+                    .setParameterList("ids", cityIds)
+                    .getResultList();
+        }
+    }
+
+    public Map<Long, Integer> countPoisByCityIds(List<Long> cityIds) {
+        if (cityIds == null || cityIds.isEmpty()) return new HashMap<>();
+        String hql = "SELECT p.cityId, COUNT(p) FROM Poi p WHERE p.cityId IN (:ids) GROUP BY p.cityId";
+        try (Session session = openSession()) {
+            List<Object[]> rows = session.createQuery(hql, Object[].class)
+                    .setParameterList("ids", cityIds)
+                    .getResultList();
+
+            Map<Long, Integer> out = new HashMap<>();
+            for (Object[] r : rows) {
+                Long cid = (Long) r[0];
+                Long cnt = (Long) r[1];
+                out.put(cid, cnt.intValue());
+            }
+            return out;
+        }
+    }
+
+    public Map<Long, Integer> countDistinctMapsByCityIds(List<Long> cityIds) {
+        if (cityIds == null || cityIds.isEmpty()) return new HashMap<>();
+        String hql = """
+        SELECT p.cityId, COUNT(DISTINCT p.map)
+        FROM Poi p
+        WHERE p.cityId IN (:ids) AND p.map IS NOT NULL
+        GROUP BY p.cityId
+    """;
+        try (Session session = openSession()) {
+            List<Object[]> rows = session.createQuery(hql, Object[].class)
+                    .setParameterList("ids", cityIds)
+                    .getResultList();
+
+            Map<Long, Integer> out = new HashMap<>();
+            for (Object[] r : rows) {
+                Long cid = (Long) r[0];
+                Long cnt = (Long) r[1];
+                out.put(cid, cnt.intValue());
+            }
+            return out;
+        }
+    }
+
+    public List<MapEntity> findDistinctMapsByCityId(Long cityId) {
+        String hql = """
+        SELECT DISTINCT p.map
+        FROM Poi p
+        WHERE p.cityId = :cid AND p.map IS NOT NULL
+    """;
+        try (Session session = openSession()) {
+            return session.createQuery(hql, MapEntity.class)
+                    .setParameter("cid", cityId)
+                    .getResultList();
+        }
+    }
+
+
+
 }
 

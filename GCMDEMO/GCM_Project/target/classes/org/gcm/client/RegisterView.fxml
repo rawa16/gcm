@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.RegisterController">
+    <padding>
+        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+    </padding>
+
+    <Label text="Create New Account" textFill="#333333">
+        <font>
+            <Font name="System Bold" size="24.0" />
+        </font>
+    </Label>
+
+    <TextField fx:id="tfUser" promptText="Username" />
+
+    <PasswordField fx:id="pfPass" promptText="Password" />
+
+    <TextField fx:id="tfEmail" promptText="Email (e.g., mail@example.com)" />
+
+    <HBox spacing="10.0">
+        <children>
+            <TextField fx:id="firstNameField" promptText="First Name" HBox.hgrow="ALWAYS" />
+
+            <TextField fx:id="lastNameField" promptText="Last Name" HBox.hgrow="ALWAYS" />
+        </children>
+    </HBox>
+
+    <TextField fx:id="phoneField" promptText="Phone Number" />
+    <Label text="Role: CUSTOMER" textFill="#777777" />
+
+    <HBox alignment="CENTER" spacing="15.0">
+        <children>
+            <Button mnemonicParsing="false" onAction="#handleRegisterSubmit" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="Register" />
+            <Button mnemonicParsing="false" onAction="#handleBack" text="Cancel" />
+        </children>
+    </HBox>
+
+    <Label fx:id="lblStatus" textFill="RED" wrapText="true" />
+
+</VBox>

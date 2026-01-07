@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="20.0" style="-fx-background-color: white; -fx-padding: 30; -fx-border-color: #ddd; -fx-border-width: 1;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.PaymentController">
+
+    <Label text="Secure Payment" textFill="#0d1b2a">
+        <font><Font name="System Bold" size="22.0" /></font>
+    </Label>
+
+    <Label fx:id="lblTourInfo" text="Purchasing: Tour Name (0.0)" textFill="#555"/>
+
+    <VBox spacing="5" maxWidth="300">
+        <Label text="Card Number" textFill="#666" />
+        <TextField fx:id="tfCardNumber" promptText="0000 0000 0000 0000" style="-fx-padding: 10;"/>
+    </VBox>
+
+    <HBox spacing="15" maxWidth="300">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Expiry (MM/YY)" textFill="#666" />
+            <TextField fx:id="tfExpiry" promptText="MM/YY" style="-fx-padding: 10;"/>
+        </VBox>
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="CVV" textFill="#666" />
+            <TextField fx:id="tfCvv" promptText="123" style="-fx-padding: 10;"/>
+        </VBox>
+    </HBox>
+
+    <Label fx:id="lblError" text="" textFill="RED" visible="false"/>
+
+    <HBox spacing="15" alignment="CENTER">
+        <Button text="Cancel" onAction="#handleCancel" style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand;"/>
+        <Button text="Pay Now" onAction="#handlePay" style="-fx-background-color: #2962ff; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-cursor: hand;"/>
+    </HBox>
+
+</VBox>

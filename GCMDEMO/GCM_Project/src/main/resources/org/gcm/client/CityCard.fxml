@@ -10,7 +10,7 @@
 <?import javafx.scene.text.Font?>
 
 <VBox spacing="10" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10;"
-      prefHeight="320.0" prefWidth="280.0" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1">
+      prefHeight="320.0" prefWidth="280.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
 
     <effect>
         <DropShadow color="#0000001a" radius="10" spread="0.1" />

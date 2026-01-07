@@ -8,7 +8,7 @@ public class UserDto implements Serializable {
     private Long id;
     private String username;
     private String email;
-    private String role; // ✅ Changed to String to match AppUser entity and avoid Enum conversion issues
+    private String role;
     private boolean isLoggedIn;
 
     public UserDto(Long id, String username, String email, String role) {

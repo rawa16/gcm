@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="700.0" prefWidth="1000.0" style="-fx-background-color: #f4f6f8;" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.CatalogController">
+<BorderPane prefHeight="700.0" prefWidth="1000.0" style="-fx-background-color: #f4f6f8;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.CatalogController">
 
     <left>
         <VBox prefWidth="240.0" spacing="20.0" style="-fx-background-color: #0d1b2a; -fx-padding: 20;">
@@ -31,6 +31,7 @@
                     <Button fx:id="btnContentDashboard" maxWidth="Infinity" onAction="#openContentDashboard" style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="⚙  Content Management" visible="false">
                         <font><Font size="14.0" /></font>
                     </Button>
+
                     <Button fx:id="btnMessageBox" maxWidth="Infinity" onAction="#openMessageBox" style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="📬  Messages" visible="false">
                         <font><Font size="14.0" /></font>
                     </Button>
@@ -60,7 +61,13 @@
                 <HBox alignment="CENTER_LEFT" spacing="20.0">
                     <children>
                         <Region HBox.hgrow="ALWAYS" />
-                        <TextField prefWidth="300.0" promptText="Search for a city..." style="-fx-background-radius: 20; -fx-padding: 10; -fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-radius: 20;" />
+                        <TextField
+                                fx:id="tfSearch"
+                                prefWidth="300.0"
+                                promptText="Search for a city..."
+                                onAction="#handleSearch"
+                                style="-fx-background-radius: 20; -fx-padding: 10; -fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-radius: 20;" />
+
                     </children>
                 </HBox>
 

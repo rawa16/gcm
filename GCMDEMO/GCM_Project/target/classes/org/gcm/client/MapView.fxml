@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="rootPane" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.MapController">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10; -fx-background-color: #eee;">
+            <Button text="Back" onAction="#handleBack"/>
+            <Label fx:id="lblTitle" text="Tour Map">
+                <font><Font name="System Bold" size="18.0"/></font>
+            </Label>
+        </HBox>
+    </top>
+    <center>
+        <StackPane fx:id="mapContainer" style="-fx-background-color: #ddd;">
+            <!-- MapView will be added here programmatically -->
+        </StackPane>
+    </center>
+</BorderPane>

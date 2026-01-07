@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="700.0" prefWidth="1000.0" style="-fx-background-color: #f4f6f8;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.CatalogController">
+
+    <left>
+        <VBox prefWidth="240.0" spacing="20.0" style="-fx-background-color: #0d1b2a; -fx-padding: 20;">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="GCM System" textFill="WHITE">
+                        <font><Font name="System Bold" size="22.0" /></font>
+                    </Label>
+                </HBox>
+
+                <VBox spacing="10.0" VBox.vgrow="ALWAYS">
+                    <Button maxWidth="Infinity" style="-fx-background-color: #2196f3; -fx-text-fill: white; -fx-background-radius: 5; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="📖  Catalog">
+                        <font><Font name="System Bold" size="14.0" /></font>
+                    </Button>
+
+                    <Button fx:id="btnContentDashboard" maxWidth="Infinity" onAction="#openContentDashboard" style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="⚙  Content Management" visible="false">
+                        <font><Font size="14.0" /></font>
+                    </Button>
+
+                    <Button fx:id="btnMessageBox" maxWidth="Infinity" onAction="#openMessageBox" style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="📬  Messages" visible="false">
+                        <font><Font size="14.0" /></font>
+                    </Button>
+                    <Region VBox.vgrow="ALWAYS" />
+
+                    <Label text="WELCOME BACK," textFill="#555555">
+                        <font><Font size="10.0" /></font>
+                    </Label>
+                    <Label fx:id="lblWelcome" text="User Name" textFill="WHITE">
+                        <font><Font name="System Bold" size="14.0" /></font>
+                    </Label>
+
+                    <Label fx:id="lblRole" text="CUSTOMER" textFill="#2196f3">
+                        <font><Font size="10.0" /></font>
+                    </Label>
+
+                    <Button maxWidth="Infinity" onAction="#handleLogout" style="-fx-background-color: transparent; -fx-text-fill: #ef5350; -fx-border-color: #ef5350; -fx-border-radius: 5; -fx-cursor: hand;" text="Logout">
+                        <VBox.margin><Insets top="20.0" /></VBox.margin>
+                    </Button>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="20.0" style="-fx-padding: 30;">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="20.0">
+                    <children>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <TextField
+                                fx:id="tfSearch"
+                                prefWidth="300.0"
+                                promptText="Search for a city..."
+                                onAction="#handleSearch"
+                                style="-fx-background-radius: 20; -fx-padding: 10; -fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-radius: 20;" />
+
+                    </children>
+                </HBox>
+
+                <ScrollPane fitToWidth="true" style="-fx-background: transparent; -fx-background-color: transparent;" VBox.vgrow="ALWAYS">
+                    <content>
+                        <TilePane fx:id="gridCities" hgap="20.0" prefColumns="3" style="-fx-padding: 10;" vgap="20.0" />
+                    </content>
+                </ScrollPane>
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

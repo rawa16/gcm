@@ -9,6 +9,7 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
 public class CatalogService {
@@ -77,6 +78,9 @@ public class CatalogService {
         }
     }
 
+    public Map<Long, Integer> getToursCountPerCity() {
+        return repository.getToursCountPerCity();
+    }
 
 
     public List<TourDto> getCityTours(Long cityId, Long userId) {
@@ -260,6 +264,72 @@ public class CatalogService {
             return false;
         }
     }
+
+    public List<CityDto> searchCatalog(String q) {
+        String needle = (q == null) ? "" : q.trim().toLowerCase();
+        if (needle.isEmpty()) return getCatalog();
+
+        // if you want to avoid huge result sets, enforce min length=2:
+        // if (needle.length() < 2) return new ArrayList<>();
+
+        String pattern = "%" + needle + "%";
+
+        List<Long> idsFromCity = repository.findCityIdsByCityNameOrDescLike(pattern);
+        List<Long> idsFromPoi  = repository.findCityIdsByPoiNameOrDescLike(pattern);
+
+        java.util.LinkedHashSet<Long> merged = new java.util.LinkedHashSet<>();
+        if (idsFromCity != null) merged.addAll(idsFromCity);
+        if (idsFromPoi  != null) merged.addAll(idsFromPoi);
+
+        List<Long> cityIds = new ArrayList<>(merged);
+        if (cityIds.isEmpty()) return new ArrayList<>();
+
+        List<City> cities = repository.findCitiesByIds(cityIds);
+
+        Map<Long, Integer> poisCount = repository.countPoisByCityIds(cityIds);
+        Map<Long, Integer> toursCount = repository.getToursCountPerCity(); // existing
+        Map<Long, Integer> mapsCount = repository.countDistinctMapsByCityIds(cityIds);
+
+        List<CityDto> out = new ArrayList<>();
+        for (City c : cities) {
+            int poiN  = (poisCount == null) ? 0 : poisCount.getOrDefault(c.getCityId(), 0);
+            int tourN = (toursCount == null) ? 0 : toursCount.getOrDefault(c.getCityId(), 0);
+            int mapN  = (mapsCount == null) ? 0 : mapsCount.getOrDefault(c.getCityId(), 0);
+
+            // Build "map descriptions" from existing fields (provider+zoom)
+            List<MapEntity> maps = repository.findDistinctMapsByCityId(c.getCityId());
+            List<String> mapDescs = new ArrayList<>();
+            if (maps != null) {
+                for (MapEntity m : maps) {
+                    if (m == null) continue;
+                    String desc = (m.getProvider() == null ? "map" : m.getProvider()) + " (zoom=" + m.getZoom() + ")";
+                    mapDescs.add(desc);
+                }
+            }
+
+            String baseDesc = (c.getCityDesc() == null) ? "" : c.getCityDesc();
+            String summary =
+                    baseDesc
+                            + "\n\nMaps: " + mapN
+                            + "\nPOIs: " + poiN
+                            + "\nTours: " + tourN
+                            + (mapDescs.isEmpty() ? "" : ("\nMap details: " + String.join(" | ", mapDescs)));
+
+            CityDto dto = new CityDto(
+                    c.getCityId(),
+                    c.getCityName(),
+                    summary,
+                    0,
+                    0.0,
+                    "$"
+            );
+
+            out.add(dto);
+        }
+        return out;
+    }
+
+
 
 
 }

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-padding: 30;"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/17"
+      fx:controller="org.gcm.client.ui.controllers.AddPoiController">
+
+    <Label fx:id="lblTitle" text="Add New POI" textFill="#0d1b2a">
+        <font><Font name="System Bold" size="22.0" /></font>
+    </Label>
+
+    <VBox spacing="5">
+        <Label text="City ID" textFill="#666" />
+        <TextField fx:id="tfCityId" promptText="City ID (Auto-filled)" style="-fx-padding: 10;" disable="true"/>
+    </VBox>
+
+    <VBox spacing="5">
+        <Label text="POI Name" textFill="#666" />
+        <TextField fx:id="tfName" promptText="e.g., Stella Maris Monastery" style="-fx-padding: 10;" />
+    </VBox>
+
+    <VBox spacing="5">
+        <Label text="Description" textFill="#666" />
+        <TextArea fx:id="taDesc" prefHeight="100.0" promptText="Describe the place..." style="-fx-padding: 5;" wrapText="true" />
+    </VBox>
+
+    <VBox spacing="5">
+        <Label text="Type" textFill="#666" />
+        <TextField fx:id="tfType" promptText="e.g., Historical, Nature, Museum" style="-fx-padding: 10;" />
+    </VBox>
+
+    <HBox spacing="15">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Latitude" textFill="#666" />
+            <TextField fx:id="tfLat" promptText="e.g., 32.828" style="-fx-padding: 10;" />
+        </VBox>
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Longitude" textFill="#666" />
+            <TextField fx:id="tfLng" promptText="e.g., 34.982" style="-fx-padding: 10;" />
+        </VBox>
+    </HBox>
+
+    <Label fx:id="lblStatus" text="" textFill="red" />
+
+    <Button fx:id="btnSubmit" maxWidth="Infinity" onAction="#handleSubmit"
+            style="-fx-background-color: #2962ff; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand;"
+            text="Submit Request" />
+
+    <Button maxWidth="Infinity" onAction="#handleBack"
+            style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand;"
+            text="Cancel" />
+
+</VBox>

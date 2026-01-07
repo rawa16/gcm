@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="700.0" prefWidth="1000.0" style="-fx-background-color: #f4f6f8;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.gcm.client.ui.controllers.CityEditController">
+
+    <top>
+        <VBox spacing="10" style="-fx-background-color: white; -fx-padding: 20; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+            <Button onAction="#handleBack" text="← Back to Cities" style="-fx-background-color: transparent; -fx-text-fill: #2196f3; -fx-cursor: hand;"/>
+
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Editing: " textFill="#666"><font><Font size="20.0" /></font></Label>
+                <Label fx:id="lblCityName" text="City Name" textFill="#0d1b2a"><font><Font name="System Bold" size="20.0" /></font></Label>
+                <Button text="✎" onAction="#handleEditCity" style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand; -fx-font-size: 16px;">
+                    <tooltip>
+                        <Tooltip text="Edit City Details"/>
+                    </tooltip>
+                </Button>
+                <Region HBox.hgrow="ALWAYS" />
+
+                <!-- DELETE CITY BUTTON -->
+                <Button text="Delete City" onAction="#handleDeleteCity"
+                        style="-fx-background-color: #ffebee; -fx-text-fill: #d32f2f; -fx-font-weight: bold; -fx-cursor: hand; -fx-border-color: #d32f2f; -fx-border-radius: 3; -fx-background-radius: 3;">
+                     <tooltip>
+                        <Tooltip text="Delete this city permanently"/>
+                    </tooltip>
+                </Button>
+
+                <Button text="+ Add New Tour" onAction="#handleAddTour"
+                        style="-fx-background-color: #43a047; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"/>
+            </HBox>
+
+            <HBox spacing="20">
+                <Button text="Manage Routes (Tours)" style="-fx-background-color: transparent; -fx-text-fill: #2962ff; -fx-border-color: #2962ff; -fx-border-width: 0 0 2 0;"/>
+                <Button text="Manage Places (POIs)" onAction="#handleManagePois" style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand;"/>
+                <Button text="City Details" onAction="#handleEditCity" style="-fx-background-color: transparent; -fx-text-fill: #666; -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <content>
+                <VBox fx:id="listContainer" spacing="15.0" style="-fx-padding: 20;">
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

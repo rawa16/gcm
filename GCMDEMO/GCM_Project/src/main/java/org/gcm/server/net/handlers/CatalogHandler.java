@@ -5,6 +5,11 @@ import org.gcm.common.dto.TourDto;
 import org.gcm.common.enums.MessageType;
 import org.gcm.common.ocsf.ConnectionToClient;
 import org.gcm.server.service.CatalogService;
+import org.gcm.common.dto.CityDto;
+import java.util.List;
+
+
+import java.util.Map;
 
 public class CatalogHandler {
 
@@ -53,4 +58,39 @@ public class CatalogHandler {
         boolean ok = catalogService.updateTour(dtoToUpdate);
         HandlerUtil.safeSend(client, new Message(MessageType.UPDATE_TOUR_RESPONSE, ok));
     }
+    public void handleGetToursCountPerCity(Message request, ConnectionToClient client) {
+        try {
+            Map<Long, Integer> counts = catalogService.getToursCountPerCity();
+            HandlerUtil.safeSend(client,
+                    new Message(MessageType.GET_TOURS_COUNT_PER_CITY_RESPONSE, counts));
+        } catch (Exception e) {
+            e.printStackTrace();
+            HandlerUtil.safeSend(client,
+                    new Message(MessageType.ERROR_RESPONSE, "Failed to load tours count: " + e.getMessage()));
+        }
+    }
+
+    public void handleSearchCatalog(Message request, ConnectionToClient client) {
+        try {
+            String q = (request.getData() == null) ? "" : request.getData().toString().trim();
+
+            if (q.isEmpty()) {
+                HandlerUtil.safeSend(client,
+                        new Message(MessageType.SEARCH_CATALOG_RESPONSE, catalogService.getCatalog()));
+                return;
+            }
+
+            List<CityDto> results = catalogService.searchCatalog(q);
+            HandlerUtil.safeSend(client,
+                    new Message(MessageType.SEARCH_CATALOG_RESPONSE, results));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            HandlerUtil.safeSend(client,
+                    new Message(MessageType.ERROR_RESPONSE, "Search failed: " + e.getMessage()));
+        }
+    }
+
+
+
 }
