@@ -10,6 +10,7 @@ import org.hibernate.Transaction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.gcm.common.dto.CustomerPickDto;
 
 
 public class CatalogService {
@@ -325,6 +326,25 @@ public class CatalogService {
             );
 
             out.add(dto);
+        }
+        return out;
+    }
+    public List<CustomerPickDto> searchCustomers(Long requesterId, String query) {
+        // הרשאה: רק מנהלת/אדמין (לפי אצלך)
+        AppUser requester = repository.findById(AppUser.class, requesterId);
+        if (requester == null) return null;
+
+        String role = requester.getRole() == null ? "" : requester.getRole().toUpperCase();
+
+        // התאימי אם אצלך מנהלת נקראת ADMIN / MANAGER
+        boolean isManager = role.equals("ADMIN") || role.equals("MANAGER");
+        if (!isManager) return null;
+
+        List<Object[]> rows = repository.searchCustomersBasic(query, 20);
+
+        List<CustomerPickDto> out = new ArrayList<>();
+        for (Object[] r : rows) {
+            out.add(new CustomerPickDto((Long) r[0], (String) r[1]));
         }
         return out;
     }

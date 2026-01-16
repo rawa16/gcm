@@ -4,6 +4,12 @@ import org.gcm.common.dto.UserDto;
 import org.gcm.server.repo.GcmRepository;
 import org.gcm.server.entity.AppUser;
 import org.gcm.server.entity.CustomerProfile;
+import org.gcm.common.dto.CustomerCardDto;
+import org.gcm.common.dto.EmployeeCardDto;
+import org.gcm.common.dto.PurchaseReportDto;
+
+import java.util.List;
+
 
 public class UserService {
     private static UserService instance;
@@ -38,4 +44,61 @@ public class UserService {
         }
         return false;
     }
+    public CustomerCardDto getCustomerCardForSelf(Long customerId) {
+        Object[] base = repository.findCustomerCardBase(customerId);
+        if (base == null) return null;
+
+        // purchases של הלקוחה (כבר יש אצלך תשתית לדוח רכישות - תחברי לכאן)
+        // אם כבר יש מתודה שמחזירה List<PurchaseReportDto> לפי userId -> השתמשי בה כאן.
+        List<PurchaseReportDto> purchases = PurchaseService.getInstance().getPurchaseReport(customerId);
+
+
+        return new CustomerCardDto(
+                (Long) base[0],
+                (String) base[2], (String) base[1],
+                (String) base[3],
+                purchases
+        );
+    }
+
+    public CustomerCardDto getCustomerCardForManager(Long managerId, Long customerId) {
+        AppUser manager = repository.findById(AppUser.class, managerId);
+        if (manager == null) return null;
+
+        String role = manager.getRole() == null ? "" : manager.getRole().toUpperCase();
+        boolean isManager = role.equals("ADMIN") || role.equals("MANAGER");
+        if (!isManager) return null;
+
+        Object[] base = repository.findCustomerCardBase(customerId);
+        if (base == null) return null;
+
+        // מנהלת רואה *רק* purchases לפי מה שאמרת -> נחזיר purchases, ושאר שדות אפשר להשאיר/להחזיר גם.
+        List<PurchaseReportDto> purchases = PurchaseService.getInstance().getPurchaseReport(customerId);
+
+
+        return new CustomerCardDto(
+                (Long) base[0],
+                null, (String) base[1],
+                // email - אם את רוצה שמנהלת לא תראה, תשאירי null
+                null,   // phone - כנ"ל
+                // firstName
+                // lastName
+                purchases
+        );
+    }
+
+    public EmployeeCardDto getEmployeeCard(Long userId) {
+        Object[] base = repository.findEmployeeCardBase(userId);
+        if (base == null) return null;
+
+        return new EmployeeCardDto(
+                (Long) base[0],
+                (String) base[1],
+                (String) base[2],
+                (String) base[3],
+                (String) base[4],
+                (String) base[5]
+        );
+    }
+
 }

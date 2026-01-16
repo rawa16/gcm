@@ -1,6 +1,7 @@
 package org.gcm.server.repo;
 
 import org.gcm.common.dto.PoiDto;
+import org.gcm.common.dto.PurchaseReportDto;
 import org.gcm.server.entity.*;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -251,7 +252,102 @@ public class GcmRepository {
         }
     }
 
+    public java.util.List<Object[]> searchCustomersBasic(String query, int limit) {
+        String hql =
+                "SELECT u.userId, u.username " +
+                        "FROM AppUser u " +
+                        "WHERE LOWER(u.role) = 'customer' " +
+                        "AND LOWER(u.username) LIKE :q " +
+                        "ORDER BY u.username";
 
+        try (org.hibernate.Session session = openSession()) {
+            return session.createQuery(hql, Object[].class)
+                    .setParameter("q", "%" + (query == null ? "" : query.toLowerCase()) + "%")
+                    .setMaxResults(limit)
+                    .getResultList();
+        }
+    }
+    public Object[] findCustomerCardBase(Long customerId) {
+        String hql = """
+        SELECT u.userId, u.username, u.email, u.phone, cp.firstName, cp.lastName
+        FROM AppUser u
+        LEFT JOIN CustomerProfile cp ON cp.userId = u.userId
+        WHERE u.userId = :uid AND LOWER(u.role) = 'customer'
+    """;
+
+        try (Session session = openSession()) {
+            return session.createQuery(hql, Object[].class)
+                    .setParameter("uid", customerId)
+                    .uniqueResult();
+        }
+    }
+    public Object[] findEmployeeCardBase(Long userId) {
+        String hql = """
+        SELECT u.userId, ep.firstName, ep.lastName, ep.employeeNumber, u.email, u.role
+        FROM AppUser u
+        LEFT JOIN EmployeeProfile ep ON ep.userId = u.userId
+        WHERE u.userId = :uid AND LOWER(u.role) <> 'customer'
+    """;
+
+        try (Session session = openSession()) {
+            return session.createQuery(hql, Object[].class)
+                    .setParameter("uid", userId)
+                    .uniqueResult();
+        }
+    }
+
+    public List<PurchaseReportDto> getPurchaseReport(Long userId) {
+        String hql = """
+        SELECT p.purchaseId, u.username, t.tourName, c.cityName, t.price, p.purchaseDate
+        FROM Purchase p, AppUser u, Tour t, City c
+        WHERE p.userId = u.userId
+          AND p.tourId = t.tourId
+          AND t.cityId = c.cityId
+          AND p.userId = :uid
+        ORDER BY p.purchaseDate DESC
+    """;
+
+        try (Session session = openSession()) {
+            List<Object[]> rows = session.createQuery(hql, Object[].class)
+                    .setParameter("uid", userId)
+                    .getResultList();
+
+            List<org.gcm.common.dto.PurchaseReportDto> out = new java.util.ArrayList<>();
+            for (Object[] r : rows) {
+                Long purchaseId = (Long) r[0];
+                String username = (String) r[1];
+                String tourName = (String) r[2];
+                String cityName = (String) r[3];
+                Double price = (Double) r[4];
+                java.sql.Timestamp ts = (java.sql.Timestamp) r[5];
+
+                out.add(new org.gcm.common.dto.PurchaseReportDto(
+                        purchaseId,
+                        username,
+                        tourName,
+                        cityName,
+                        price == null ? 0.0 : price,
+                        ts == null ? "" : ts.toString()
+                ));
+            }
+            return out;
+        }
+    }
+
+
+    public boolean updateCustomerContact(Long userId,String username, String email, String phone) {
+        return tx(session -> {
+            AppUser user = session.get(AppUser.class, userId);
+            if (user == null) return false;
+
+            user.setEmail(email);
+            user.setPhone(phone);
+            user.setUsername(username);
+
+            session.merge(user);
+            return true;
+        });
+    }
 
 }
 

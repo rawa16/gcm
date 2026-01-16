@@ -26,6 +26,8 @@ public class AppUser {
     @Column(name = "phone")
     private String phone;
 
+
+
     // Constructors
     public AppUser() {}
 
@@ -35,6 +37,7 @@ public class AppUser {
         this.email = email;
         this.role = role;
         this.phone = phone;
+
     }
 
     // Getters and Setters
@@ -55,4 +58,6 @@ public class AppUser {
     
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+
 }

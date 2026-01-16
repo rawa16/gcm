@@ -7,6 +7,8 @@ import org.gcm.common.ocsf.ConnectionToClient;
 import org.gcm.server.service.CatalogService;
 import org.gcm.common.dto.CityDto;
 import java.util.List;
+import org.gcm.common.dto.CustomerPickDto;
+
 
 
 import java.util.Map;
@@ -89,6 +91,17 @@ public class CatalogHandler {
             HandlerUtil.safeSend(client,
                     new Message(MessageType.ERROR_RESPONSE, "Search failed: " + e.getMessage()));
         }
+    }
+    public void handleSearchCustomers(Message request, ConnectionToClient client) {
+        Object[] arr = (Object[]) request.getData();
+        Long requesterId = (Long) arr[0];
+        String q = (String) arr[1];
+
+        List<CustomerPickDto> list = catalogService.searchCustomers(requesterId, q);
+
+        HandlerUtil.safeSend(client,
+                new Message(MessageType.SEARCH_CUSTOMERS_RESPONSE, list)
+        );
     }
 
 

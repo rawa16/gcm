@@ -56,7 +56,7 @@ public class PurchaseService {
         }
     }
 
-    public List<PurchaseReportDto> getPurchaseReport() {
+    public List<PurchaseReportDto> getPurchaseReport(Long userId) {
         try (Session session = repository.openSession()) {
             List<Object[]> rows = session.createQuery(
                     "SELECT p.purchaseId, u.username, t.tourName, c.cityName, t.price, p.purchaseDate " +
@@ -64,9 +64,10 @@ public class PurchaseService {
                             "WHERE p.userId = u.userId " +
                             "AND p.tourId = t.tourId " +
                             "AND t.cityId = c.cityId " +
+                            "AND p.userId = :uid " +
                             "ORDER BY p.purchaseDate DESC",
                     Object[].class
-            ).list();
+            ).setParameter("uid", userId).list();
 
             return rows.stream().map(r -> new PurchaseReportDto(
                     (Long) r[0],
@@ -78,4 +79,5 @@ public class PurchaseService {
             )).collect(Collectors.toList());
         }
     }
+
 }

@@ -22,6 +22,8 @@ public class GcmServer extends AbstractServer {
     private final RequestHandler requestHandler;
     private final MapHandler mapHandler;
     private final PurchaseHandler purchaseHandler;
+    private final CustomerCardHandler customerCardHandler;
+
 
     public GcmServer(int port) {
         super(port);
@@ -40,6 +42,8 @@ public class GcmServer extends AbstractServer {
         this.requestHandler = new RequestHandler(requestService);
         this.mapHandler = new MapHandler(mapService, repository);
         this.purchaseHandler = new PurchaseHandler(repository);
+        this.customerCardHandler = new CustomerCardHandler(CustomerCardService.getInstance());
+
 
         System.out.println("🚀 Server initialized with Repository.");
     }
@@ -75,6 +79,19 @@ public class GcmServer extends AbstractServer {
                 case GET_DAILY_STATISTICS_REQUEST -> statisticsHandler.handle(request, client);
                 case GET_TOURS_COUNT_PER_CITY -> catalogHandler.handleGetToursCountPerCity(request, client);
                 case SEARCH_CATALOG_REQUEST -> catalogHandler.handleSearchCatalog(request, client);
+                case SEARCH_CUSTOMERS_REQUEST -> catalogHandler.handleSearchCustomers(request, client);
+                case GET_CUSTOMER_CARD_REQUEST -> {
+                    // אם זה Long -> לקוחה
+                    if (request.getData() instanceof Long) {
+                        purchaseHandler.handleGetCustomerCard(request, client);
+                    } else {
+                        // Object[]{managerId, customerId}
+                        purchaseHandler.handleGetCustomerCardForManager(request, client);
+                    }
+                }
+                case UPDATE_CUSTOMER_CARD_REQUEST -> customerCardHandler.handleUpdateCard(request, client);
+                case GET_EMPLOYEE_CARD_REQUEST -> purchaseHandler.handleGetEmployeeCard(request, client);
+
 
                 default -> System.out.println("Unknown Request: " + request.getType());
             }

@@ -28,6 +28,8 @@ public class CatalogController {
     @FXML private Button btnMessageBox;
     @FXML private javafx.scene.control.TextField tfSearch;
     public static CatalogController instance;
+    @FXML private Button btnCustomerHistory;
+
 
 
     @FXML private java.util.Map<Long, Integer> getToursCountPerCity = new java.util.HashMap<>();
@@ -54,6 +56,11 @@ public class CatalogController {
                 btnMessageBox.setVisible(isManager);
                 btnMessageBox.setManaged(isManager);
             }
+            if (btnCustomerHistory != null) {
+                btnCustomerHistory.setVisible(isManager);
+                btnCustomerHistory.setManaged(isManager);
+            }
+
             GcmClient.getInstance().sendRequest(new Message(MessageType.GET_TOURS_COUNT_PER_CITY, null));
         }
 
@@ -194,6 +201,30 @@ public class CatalogController {
                 e.printStackTrace();
             }
         }).start();
+    }
+
+    @FXML
+    public void openCustomerHistory() {
+        try {
+            Stage stage = (Stage) gridCities.getScene().getWindow();
+            stage.setScene(new Scene(
+                    FXMLLoader.load(getClass().getResource("/org/gcm/client/ManagerCustomerHistoryView.fxml"))
+            ));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    public void openMyCard() {
+        try {
+            Stage stage = (Stage) gridCities.getScene().getWindow();
+            stage.setScene(new Scene(
+                    FXMLLoader.load(getClass().getResource("/org/gcm/client/CustomerCardView.fxml"))
+            ));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 
