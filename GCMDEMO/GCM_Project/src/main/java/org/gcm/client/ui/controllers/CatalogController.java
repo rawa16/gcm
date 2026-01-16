@@ -29,6 +29,8 @@ public class CatalogController {
     @FXML private javafx.scene.control.TextField tfSearch;
     public static CatalogController instance;
     @FXML private Button btnCustomerHistory;
+    @FXML private Button btnMyCard;
+
 
 
 
@@ -45,6 +47,8 @@ public class CatalogController {
 
             boolean isWorker = "CONTENT_MANAGER".equalsIgnoreCase(role) || "CONTENT_WORKER".equalsIgnoreCase(role);
             boolean isManager = "ADMIN".equalsIgnoreCase(role) || "Manager".equalsIgnoreCase(role);
+            boolean isCustomer = "CUSTOMER".equalsIgnoreCase(role);
+
             
             if (btnContentDashboard != null) {
                 boolean canManageContent = isManager || isWorker;
@@ -60,6 +64,13 @@ public class CatalogController {
                 btnCustomerHistory.setVisible(isManager);
                 btnCustomerHistory.setManaged(isManager);
             }
+
+
+            if (btnMyCard != null) {
+                btnMyCard.setVisible(isCustomer);
+                btnMyCard.setManaged(isCustomer);
+            }
+
 
             GcmClient.getInstance().sendRequest(new Message(MessageType.GET_TOURS_COUNT_PER_CITY, null));
         }

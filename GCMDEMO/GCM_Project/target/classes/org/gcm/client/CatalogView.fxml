@@ -36,9 +36,12 @@
                             onAction="#openCustomerHistory"
                             style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" />
 
-                    <Button text="👤 My Card"
+                    <Button fx:id="btnMyCard"
+                            maxWidth="Infinity"
+                            text="🪪 My Customer Card"
                             onAction="#openMyCard"
                             style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" />
+
 
                     <Button fx:id="btnMessageBox" maxWidth="Infinity" onAction="#openMessageBox" style="-fx-background-color: transparent; -fx-text-fill: #aaaaaa; -fx-alignment: CENTER_LEFT; -fx-padding: 10;" text="📬  Messages" visible="false">
                         <font><Font size="14.0" /></font>

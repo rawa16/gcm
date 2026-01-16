@@ -79,7 +79,9 @@ public class GcmServer extends AbstractServer {
                 case GET_DAILY_STATISTICS_REQUEST -> statisticsHandler.handle(request, client);
                 case GET_TOURS_COUNT_PER_CITY -> catalogHandler.handleGetToursCountPerCity(request, client);
                 case SEARCH_CATALOG_REQUEST -> catalogHandler.handleSearchCatalog(request, client);
-                case SEARCH_CUSTOMERS_REQUEST -> catalogHandler.handleSearchCustomers(request, client);
+                case GET_ALL_CUSTOMERS_REQUEST -> customerCardHandler.handleGetAllCustomers(request, client);
+
+
                 case GET_CUSTOMER_CARD_REQUEST -> {
                     // אם זה Long -> לקוחה
                     if (request.getData() instanceof Long) {

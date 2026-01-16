@@ -348,6 +348,27 @@ public class GcmRepository {
             return true;
         });
     }
+    public List<org.gcm.common.dto.CustomerLookupDto> searchCustomers(String query) {
+        String q = (query == null) ? "" : query.trim().toLowerCase();
+
+        String hql = """
+        SELECT new org.gcm.common.dto.CustomerLookupDto(u.userId, u.username, u.email, u.phone)
+        FROM AppUser u
+        WHERE lower(u.role) = 'customer'
+          AND ( :q = '' 
+                OR lower(u.username) LIKE :like
+                OR lower(u.email) LIKE :like
+                OR u.phone LIKE :like )
+        ORDER BY u.username
+    """;
+
+        try (Session session = openSession()) {
+            return session.createQuery(hql, org.gcm.common.dto.CustomerLookupDto.class)
+                    .setParameter("q", q)
+                    .setParameter("like", "%" + q + "%")
+                    .getResultList();
+        }
+    }
 
 }
 
